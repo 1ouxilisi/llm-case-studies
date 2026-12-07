@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>政策知识库问答 · citation-checked RAG</title>
+<style>
+  :root { --ink:#16181d; --muted:#6b7280; --line:#e5e7eb; --blue:#2f6df6; --bg:#f7f8fa; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+         background:var(--bg); color:var(--ink); }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 48px 20px 80px; }
+  h1 { font-size: 22px; margin: 0 0 6px; letter-spacing:.2px; }
+  .sub { color: var(--muted); font-size: 13px; margin-bottom: 28px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:14px; padding:18px; }
+  .row { display:flex; gap:10px; }
+  input[type=text] { flex:1; padding:13px 14px; border:1px solid var(--line); border-radius:10px;
+        font-size:15px; outline:none; background:#fff; }
+  input[type=text]:focus { border-color: var(--blue); box-shadow:0 0 0 3px rgba(47,109,246,.12); }
+  button { padding: 13px 20px; border:0; border-radius:10px; background:var(--blue); color:#fff;
+        font-size:15px; cursor:pointer; }
+  button:disabled { opacity:.6; cursor: default; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
+  .chip { font-size:12.5px; color:#374151; background:#eef1f6; border-radius:999px; padding:6px 11px;
+        cursor:pointer; border:1px solid transparent; }
+  .chip:hover { border-color:#c9d4ea; }
+  #out { margin-top: 22px; display:none; }
+  .answer { font-size:16px; line-height:1.7; }
+  .badge { display:inline-block; font-size:12px; padding:3px 9px; border-radius:999px; margin-bottom:10px; }
+  .ok { background:#e8f0ff; color:#1d4ed8; }
+  .warn { background:#fff4e5; color:#b45309; }
+  .src { margin-top:16px; border-top:1px dashed var(--line); padding-top:14px; }
+  .src h3 { font-size:12.5px; color:var(--muted); font-weight:600; margin:0 0 10px; letter-spacing:.4px; }
+  .item { padding:10px 12px; border:1px solid var(--line); border-radius:10px; margin-bottom:8px; font-size:13.5px; }
+  .item b { font-weight:600; }
+  .item.cited { border-color:#bcd0fb; background:#f5f8ff; }
+  .item .tag { font-size:11px; color:#1d4ed8; margin-left:6px; }
+  .meta { color:var(--muted); font-size:12px; margin-top:12px; }
+  footer { margin-top:36px; color:var(--muted); font-size:12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>政策知识库问答</h1>
+  <div class="sub">只依据知识库作答 · 每条回答带条款引用 · 查不到时明确拒答（本地 Qwen2.5-1.5B + bge 向量检索）</div>
+
+  <div class="card">
+    <div class="row">
+      <input id="q" type="text" placeholder="例如：退货审核通过后几天到账？" autocomplete="off">
+      <button id="go">提问</button>
+    </div>
+    <div class="chips">
+      <span class="chip">运费险最多赔多少？</span>
+      <span class="chip">企业账期怎么开通？</span>
+      <span class="chip">P0 工单多久响应？</span>
+      <span class="chip">你们支持狗狗币付款吗？</span>
+    </div>
+  </div>
+
+  <div id="out">
+    <div class="card">
+      <div id="badge" class="badge ok">已作答</div>
+      <div class="answer" id="ans"></div>
+      <div class="src">
+        <h3>检索到的条款</h3>
+        <div id="srcs"></div>
+      </div>
+      <div class="meta" id="meta"></div>
+    </div>
+  </div>
+
+  <footer>示例知识库：16 份内部制度文档 / 48 条条款。真实数据基准见 case-study（CMRC2018）。</footer>
+</div>
+
+<script>
+const q = document.getElementById('q'), go = document.getElementById('go');
+const out = document.getElementById('out'), ans = document.getElementById('ans');
+const srcs = document.getElementById('srcs'), badge = document.getElementById('badge'), meta = document.getElementById('meta');
+
+async function ask(text) {
+  if (!text.trim()) return;
+  go.disabled = true; go.textContent = '思考中…';
+  try {
+    const r = await fetch('/api/ask', {method:'POST', headers:{'Content-Type':'application/json'},
+                                       body: JSON.stringify({question:text})});
+    const d = await r.json();
+    out.style.display = 'block';
+    badge.className = 'badge ' + (d.refused ? 'warn' : 'ok');
+    badge.textContent = d.refused ? '知识库中没有依据，已拒答' : '已作答';
+    ans.textContent = d.answer;
+    srcs.innerHTML = (d.sources || []).map((s, i) => {
+      const cited = (d.citations || []).includes(i+1);
+      return `<div class="item ${cited?'cited':''}"><b>${s.title} · ${s.heading}</b>${cited?'<span class="tag">已引用</span>':''}<br>${s.text}</div>`;
+    }).join('');
+    meta.textContent = `耗时 ${d.latency_ms} ms` + (d.reason ? ` · 触发：${d.reason}` : '');
+  } catch (e) {
+    out.style.display = 'block'; ans.textContent = '请求失败：' + e;
+  } finally { go.disabled = false; go.textContent = '提问'; }
+}
+
+go.onclick = () => ask(q.value);
+q.addEventListener('keydown', e => { if (e.key === 'Enter') ask(q.value); });
+document.querySelectorAll('.chip').forEach(c => c.onclick = () => { q.value = c.textContent; ask(q.value); });
+
+const preset = new URLSearchParams(location.search).get('q');
+if (preset) { q.value = preset; ask(preset); }
+</script>
+</body>
+</html>

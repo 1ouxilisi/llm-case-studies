@@ -1,0 +1,13 @@
+{
+  "n_answerable": 150,
+  "n_out_of_scope": 50,
+  "recall_at_3": 1.0,
+  "answer_accuracy": 0.8,
+  "citation_context_acc": 0.02,
+  "refusal_on_out_of_scope": 0.94,
+  "false_refusal": 0.0467,
+  "avg_latency_s": 0.47,
+  "peak_vram_gb": 3.34,
+  "n_chunks": 1771,
+  "n_contexts_indexed": 593
+}

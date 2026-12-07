@@ -1,0 +1,21 @@
+{
+  "mode": "base",
+  "n": 300,
+  "full_match": 0,
+  "full_acc": 0.0,
+  "field_acc": {
+    "product_line": 0.2067,
+    "issue_type": 0.3767,
+    "priority": 0.4267,
+    "team": 0.1867,
+    "sla_hours": 0.1167
+  },
+  "valid_json_rate": 0.9867,
+  "priority_recall": {
+    "P0": "1/12",
+    "P1": "37/85",
+    "P2": "90/203"
+  },
+  "avg_latency_s": 0.78,
+  "peak_vram_gb": 3.0
+}

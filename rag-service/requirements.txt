@@ -1,0 +1,6 @@
+fastapi>=0.110
+uvicorn[standard]>=0.29
+pydantic>=2
+torch>=2.4
+transformers>=4.44
+numpy

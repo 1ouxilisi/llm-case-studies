@@ -1,0 +1,21 @@
+{
+  "tag": "lora_v2+guard",
+  "n": 300,
+  "full_match": 181,
+  "full_acc": 0.6033,
+  "field_acc": {
+    "product_line": 0.85,
+    "issue_type": 0.73,
+    "priority": 0.82,
+    "team": 0.7333,
+    "sla_hours": 0.82
+  },
+  "valid_json_rate": 1.0,
+  "priority_recall": {
+    "P0": "12/12",
+    "P1": "51/85",
+    "P2": "183/203"
+  },
+  "avg_latency_s": 5.85,
+  "peak_vram_gb": 3.32
+}

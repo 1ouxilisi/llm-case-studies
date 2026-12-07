@@ -1,0 +1,21 @@
+{
+  "mode": "lora",
+  "n": 300,
+  "full_match": 175,
+  "full_acc": 0.5833,
+  "field_acc": {
+    "product_line": 0.8533,
+    "issue_type": 0.7133,
+    "priority": 0.7933,
+    "team": 0.7033,
+    "sla_hours": 0.7933
+  },
+  "valid_json_rate": 1.0,
+  "priority_recall": {
+    "P0": "0/12",
+    "P1": "48/85",
+    "P2": "190/203"
+  },
+  "avg_latency_s": 1.15,
+  "peak_vram_gb": 3.11
+}

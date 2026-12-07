@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+lora-out/
+lora-out-v2/
+*.pt
+*.safetensors
+*.log
+.DS_Store
