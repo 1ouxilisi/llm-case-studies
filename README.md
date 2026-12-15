@@ -10,7 +10,7 @@ I build retrieval and extraction systems for internal documents. Both projects h
 | Data | 1,600 real Chinese e-commerce reviews (`online_shopping_10_cats`) | CMRC2018 dev: real questions over real Wikipedia paragraphs |
 | Method | QLoRA on Qwen2.5-1.5B + deterministic rule guard | BM25 + bge-small-zh hybrid retrieval, refusal gate, extractive answers |
 | Headline | exact five-field match **0% → 60.3%** | refusal on unanswerable **88%**, citations **79.3%**, **0.39 s**/query |
-| Hardware | one laptop, 8 GB GPU | same laptop, no API calls |
+| Hardware | one laptop, one GPU (9.7 GB peak on the v2 training run) | same laptop, no API calls |
 
 ---
 
