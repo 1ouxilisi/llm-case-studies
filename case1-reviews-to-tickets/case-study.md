@@ -4,7 +4,7 @@
 **Data:** 1,600 real Chinese e-commerce reviews (public dataset `online_shopping_10_cats`, 10 categories,
 human-labelled sentiment); 1,300 train / 300 held-out. Only negative reviews were kept, so the text
 looks like real complaints rather than praise.
-**Hardware:** one laptop, RTX 5060 8 GB · **Training:** 1 epoch, 24 min
+**Hardware:** one laptop, one GPU · **Training:** 1 epoch — 24 min for v1, 37 min for v2 (6× oversampling), 9.7 GB peak allocation (`results/train_meta_v2.json`)
 
 ## Problem
 A support desk receives short, messy user complaints ("外壳边缘有损坏", "中果挺小的…为什么这么酸")
